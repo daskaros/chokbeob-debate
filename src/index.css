@@ -1,0 +1,74 @@
+@import url("https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Serif+KR:wght@400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #3d3551;
+  background:
+    radial-gradient(circle at top left, rgba(248, 212, 210, 0.7), transparent 32%),
+    radial-gradient(circle at bottom right, rgba(196, 226, 216, 0.85), transparent 28%),
+    #fff9f5;
+  font-family: "Noto Serif KR", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+.page-glow {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(227, 145, 152, 0.14), transparent 28%),
+    radial-gradient(circle at 88% 24%, rgba(116, 176, 154, 0.14), transparent 24%);
+}
+
+.soft-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(185, 85, 104, 0.35) transparent;
+}
+
+.soft-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.soft-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(185, 85, 104, 0.35);
+}
+
+.soft-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
