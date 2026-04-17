@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AdminPage from "./components/AdminPage";
 import DebateChat from "./components/DebateChat";
 import DisclaimerBanner from "./components/DisclaimerBanner";
 import DisclaimerModal from "./components/DisclaimerModal";
@@ -8,10 +9,16 @@ import { MODE_OPTIONS } from "./utils/constants";
 const DISCLAIMER_KEY = "disclaimer_confirmed";
 
 export default function App() {
+  const [isAdminPage, setIsAdminPage] = useState(false);
   const [isDisclaimerOpen, setIsDisclaimerOpen] = useState(false);
   const [selectedMode, setSelectedMode] = useState(null);
 
   useEffect(() => {
+    if (window.location.pathname === "/admin") {
+      setIsAdminPage(true);
+      return;
+    }
+
     const isConfirmed = window.localStorage.getItem(DISCLAIMER_KEY) === "true";
     setIsDisclaimerOpen(!isConfirmed);
   }, []);
@@ -20,6 +27,10 @@ export default function App() {
     window.localStorage.setItem(DISCLAIMER_KEY, "true");
     setIsDisclaimerOpen(false);
   };
+
+  if (isAdminPage) {
+    return <AdminPage />;
+  }
 
   return (
     <div className="min-h-screen bg-paper text-ink">

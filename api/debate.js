@@ -4,6 +4,24 @@ const MAX_TURNS = 20;
 const MAX_HISTORY_LENGTH = 40;
 const MAX_MESSAGE_LENGTH = 2000;
 
+async function recordStats(mode) {
+  try {
+    const { Redis } = require("@upstash/redis");
+    const redis = new Redis({
+      url: process.env.UPSTASH_REDIS_REST_URL,
+      token: process.env.UPSTASH_REDIS_REST_TOKEN,
+    });
+    const today = new Date().toISOString().slice(0, 10);
+    const key = `stats:${today}`;
+
+    await Promise.all([
+      redis.hincrby(key, "total", 1),
+      redis.hincrby(key, mode, 1),
+      redis.expire(key, 7776000),
+    ]);
+  } catch (_) {}
+}
+
 function buildMockDebateReply({ mode, history, userMessage }) {
   if (mode === "mode2" && history.length === 0 && !userMessage) {
     return {
@@ -138,6 +156,7 @@ module.exports = async function handler(request, response) {
   }
 
   if (!process.env.ANTHROPIC_API_KEY) {
+    await recordStats(mode);
     return sendJson(response, 200, buildMockDebateReply({ mode, history, userMessage }));
   }
 
@@ -158,8 +177,16 @@ module.exports = async function handler(request, response) {
       });
     }
 
+    // 모드2 첫 턴: 메시지 없으면 AI 선제 논거 요청 메시지 삽입
+    if (messages.length === 0) {
+      messages.push({
+        role: "user",
+        content: "찬성 논거를 제시해주세요.",
+      });
+    }
+
     const result = await anthropic.messages.create({
-      model: "claude-3-5-haiku-20241022",
+      model: "claude-haiku-4-5-20251001",
       max_tokens: 600,
       system: getSystemPrompt(mode),
       messages,
@@ -173,6 +200,7 @@ module.exports = async function handler(request, response) {
         .trim() || "";
 
     const parsed = parseClaudeJson(text);
+    await recordStats(mode);
 
     return sendJson(response, 200, {
       reply: typeof parsed.reply === "string" ? parsed.reply : text,
